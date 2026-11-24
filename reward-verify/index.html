@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<meta name="referrer" content="no-referrer" />
+<title>SFK Wellness</title>
+<style>
+  :root { --bg: #1A3D2B; --card: #FFFFFF; --ink: #1A3D2B; --btn: #C9A84C; --btn-ink: #1A3D2B; --muted: #5A6B62; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .card { background: var(--card); border-radius: 16px; max-width: 440px; width: 100%; padding: 28px 24px; }
+  .brand { font-weight: 700; letter-spacing: .02em; margin: 0 0 16px; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  p { margin: 0 0 16px; }
+  button { background: var(--btn); color: var(--btn-ink); border: 0; border-radius: 10px; padding: 12px 18px; font-size: 16px; font-weight: 600; width: 100%; cursor: pointer; margin-bottom: 16px; }
+  button[disabled] { opacity: .6; cursor: default; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="card">
+  <p class="brand">SFK Wellness</p>
+  <h1 id="title"></h1>
+  <p id="body"></p>
+  <button id="go" type="button" hidden></button>
+</main>
+<!-- copy:begin -->
+<script id="copy" type="application/json">{"rewardVerifyAlreadyBody": {"en": "This email has already been used. No further action is needed.", "zh": "这封邮件已经使用过，无需再次操作。"}, "rewardVerifyBlockedBody": {"en": "Sign-up rewards are not available for this email address.", "zh": "该邮箱暂不适用注册奖励。"}, "rewardVerifyConfirmBody": {"en": "Tap the button below to confirm this is your own email address and claim your sign-up reward.", "zh": "请点击下面的按钮，确认这是本人正在使用的邮箱，即可领取注册奖励。"}, "rewardVerifyConfirmButton": {"en": "Claim reward", "zh": "领取奖励"}, "rewardVerifyCooldownBody": {"en": "An email was just sent. Please try again later.", "zh": "刚刚已经发送过，请稍后再试。"}, "rewardVerifyErrorBody": {"en": "Something went wrong. Please try again later.", "zh": "出了点问题，请稍后再试。"}, "rewardVerifyExpiredBody": {"en": "This link has expired. You can request a new email.", "zh": "这个链接已经过期，可以重新发送一封。"}, "rewardVerifyInvalidBody": {"en": "This link is not valid. Please use the full link from the email.", "zh": "这个链接无效，请使用邮件里的完整链接。"}, "rewardVerifyMaxLettersBody": {"en": "The email limit has been reached. Please contact support.", "zh": "邮件发送次数已达上限，请联系客服。"}, "rewardVerifyOkBody": {"en": "Your email is confirmed. Rewards are added to your wallet according to the program rules. Please go back to the app to check.", "zh": "邮箱已确认，奖励将按规则发放到钱包。请回到 App 查看。"}, "rewardVerifyOkTitle": {"en": "Done", "zh": "已完成"}, "rewardVerifyPageTitle": {"en": "Claim your sign-up reward", "zh": "领取注册奖励"}, "rewardVerifyQueuedBody": {"en": "A new email is on its way. Please check your inbox.", "zh": "新的邮件正在发送，请查收。"}, "rewardVerifyResendButton": {"en": "Send again", "zh": "重新发送"}, "rewardVerifyRestrictedBody": {"en": "Rewards cannot be claimed for this account at the moment. Please contact support if you have questions.", "zh": "当前账号状态暂时无法领取奖励。如有疑问，请联系客服。"}, "rewardVerifyRetryButton": {"en": "Try again", "zh": "再试一次"}, "rewardVerifyRetryLaterBody": {"en": "This could not be completed right now. Please try again in a moment.", "zh": "暂时无法完成，请稍后再点一次。"}, "rewardVerifyStoppedBody": {"en": "Sign-up reward emails are not being sent at the moment.", "zh": "注册奖励邮件暂时不能发送。"}, "rewardVerifySupersededBody": {"en": "You have received a newer email since. Please use the latest one.", "zh": "之后收到了一封更新的邮件，请使用最新的那一封。"}, "rewardVerifyWorking": {"en": "Processing, please wait…", "zh": "正在处理，请稍候…"}}</script>
+<!-- copy:end -->
+<script>
+// ---- pure helpers ----
+const REWARD_ENDPOINT = 'https://ptmfqxfmymhzqgpkxixm.supabase.co/functions/v1/sfk-reward-verify-confirm';
+function rewardTokenFromHash(hash) {
+  const m = /(?:^#|&)t=([0-9a-f]{64})(?:&|$)/.exec(hash || '');
+  return m ? m[1] : null;
+}
+function rewardViewFor(state) {
+  return ({
+    confirm:      { title: 'rewardVerifyPageTitle', body: 'rewardVerifyConfirmBody', button: 'rewardVerifyConfirmButton' },
+    working:      { title: 'rewardVerifyPageTitle', body: 'rewardVerifyWorking' },
+    ok:           { title: 'rewardVerifyOkTitle', body: 'rewardVerifyOkBody' },
+    already:      { title: 'rewardVerifyOkTitle', body: 'rewardVerifyAlreadyBody' },
+    expired:      { title: 'rewardVerifyPageTitle', body: 'rewardVerifyExpiredBody', button: 'rewardVerifyResendButton' },
+    superseded:   { title: 'rewardVerifyPageTitle', body: 'rewardVerifySupersededBody' },
+    restricted:   { title: 'rewardVerifyPageTitle', body: 'rewardVerifyRestrictedBody' },
+    blocked:      { title: 'rewardVerifyPageTitle', body: 'rewardVerifyBlockedBody' },
+    invalid:      { title: 'rewardVerifyPageTitle', body: 'rewardVerifyInvalidBody' },
+    retry_later:  { title: 'rewardVerifyPageTitle', body: 'rewardVerifyRetryLaterBody', button: 'rewardVerifyRetryButton' },
+    stopped:      { title: 'rewardVerifyPageTitle', body: 'rewardVerifyStoppedBody' },
+    cooldown:     { title: 'rewardVerifyPageTitle', body: 'rewardVerifyCooldownBody' },
+    max_letters:  { title: 'rewardVerifyPageTitle', body: 'rewardVerifyMaxLettersBody' },
+    queued:       { title: 'rewardVerifyPageTitle', body: 'rewardVerifyQueuedBody' },
+    error:        { title: 'rewardVerifyPageTitle', body: 'rewardVerifyErrorBody', button: 'rewardVerifyRetryButton' },
+  })[state] || null;
+}
+// ---- end pure helpers ----
+(function () {
+  const COPY = JSON.parse(document.getElementById('copy').textContent || '{}');
+  const lang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+  document.documentElement.lang = lang;
+  const t = (k) => (k && COPY[k] && COPY[k][lang]) || '';
+  const token = rewardTokenFromHash(location.hash);
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  const $ = (id) => document.getElementById(id);
+  let current = token ? 'confirm' : 'invalid';
+  const KNOWN = ['ok', 'already', 'expired', 'superseded', 'restricted', 'blocked', 'invalid', 'retry_later', 'stopped', 'cooldown', 'max_letters', 'queued'];
+  function show(state) {
+    current = state;
+    const v = rewardViewFor(state) || {};
+    $('title').textContent = t(v.title);
+    $('body').textContent = t(v.body);
+    $('go').hidden = !v.button;
+    $('go').textContent = t(v.button);
+    $('go').disabled = false;
+  }
+  async function submit(action) {
+    show('working');
+    $('go').hidden = true;
+    try {
+      const r = await fetch(REWARD_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: token, action: action }) });
+      const d = await r.json().catch(() => ({}));
+      const s = d.status === 'config_unset' ? 'stopped' : d.status;
+      show(KNOWN.includes(s) ? s : 'error');
+    } catch (_) {
+      show('error');
+    }
+  }
+  $('go').addEventListener('click', function () {
+    submit(current === 'expired' ? 'resend' : 'confirm');
+  });
+  show(current);
+})();
+</script>
+</body>
+</html>
