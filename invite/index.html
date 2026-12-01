@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>SFK Wellness 邀请码</title>
+<title>SFK Wellness invite code · SFK Wellness 邀请码</title>
 <style>
   :root { color-scheme: light dark; }
   body {
@@ -30,7 +30,13 @@
   }
   .title { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
   .subtitle { font-size: 13px; color: #666; margin: 0 0 20px; }
-  .subtitle-en { font-size: 12px; color: #888; margin: -14px 0 20px; }
+  .subtitle-zh { font-size: 12px; color: #666; margin: -14px 0 20px; }
+  .zh { display: block; }
+  .title .zh { font-size: 15px; }
+  .steps li { margin: 0 0 8px; line-height: 1.5; }
+  .steps .zh, .hint .zh { color: #555; font-size: 13px; }
+  .copy-btn .zh, .store-link .zh { font-size: 12px; font-weight: 500; }
+  .code .zh { font-size: 20px; letter-spacing: 0; }
   .code {
     font-size: 32px;
     font-weight: 700;
@@ -84,26 +90,27 @@
 </head>
 <body>
   <div class="card">
-    <p class="title">SFK Wellness 邀请码</p>
-    <!-- 10-09 创始人定：机构码（SFKB-）、推广商码（SFKP-）与不带码时用中性一句，不提好友与 Token 奖励（WALLET-2 §六 3）；
-         只有个人邀请码（SFK-）显示原文案，由下方脚本切换。静态默认就是中性版：脚本没跑时也不会出现奖励说法。 -->
-    <p class="subtitle" id="subtitle">欢迎使用 SFK Wellness，请下载 App 并用此邀请码注册</p>
-    <p class="subtitle-en" id="subtitleEn">Welcome to SFK Wellness. Please download the app and sign up with this invite code.</p>
+    <p class="title">SFK Wellness invite code<span class="zh" lang="zh">SFK Wellness 邀请码</span></p>
+    <!-- TD-1868（创始人 2026-12-01）：整页中英同屏，英文在上。机构码（SFKB-）、推广商码（SFKP-）与不带码用中性句，不提好友与奖励（WALLET-2 §六 3）；
+         只有个人邀请码（SFK-）换成好友句，由下方脚本切换。静态默认就是中性版：脚本没跑时也不会出现奖励说法。
+         10-09 的「一起获得 Token 奖励」「双方各自获得 Token 奖励」已被 TD-1868 取代，⛔ 再用。 -->
+    <p class="subtitle" id="subtitleEn">Welcome to SFK Wellness. Please download the app and sign up with this invite code.</p>
+    <p class="subtitle-zh" id="subtitle" lang="zh">欢迎使用 SFK Wellness，请下载 App 并用此邀请码注册</p>
     <div class="code" id="codeText">——</div>
-    <button class="copy-btn" id="copyBtn" onclick="copyCode()">复制邀请码</button>
-    <p class="hint" id="copyHint"></p>
+    <button class="copy-btn" id="copyBtn" onclick="copyCode()">Copy code<span class="zh" lang="zh">复制邀请码</span></button>
+    <p class="hint" id="copyHint" role="status"></p>
     <ol class="steps">
-      <li>下载并打开 SFK Wellness App</li>
-      <li>点击"注册"，在"邀请码（选填）"栏填入上面的码</li>
-      <li id="step3">完成注册</li>
+      <li>Download and open the SFK Wellness app.<span class="zh" lang="zh">下载并打开 SFK Wellness App。</span></li>
+      <li>Tap Sign Up, then tap "Have an invite code?" and enter the code above before you sign up. It can't be added later.<span class="zh" lang="zh">点「注册」，再点「有邀请码？」（Have an invite code?），先填上面的码再注册。注册后不能补填。</span></li>
+      <li><span id="step3En">Finish signing up.</span><span class="zh" id="step3" lang="zh">完成注册。</span></li>
     </ol>
     <div class="store-note">
       <!-- TD-168（2026-09-22）：商店链接只对【已上架】的那家显示，由下方 STORES 开关控制。
            发布日「对应商店可下载后」在执行单那一步把开关打开再推送；未上架的一家⛔ 放链接（⛔ 放会 404 的死链接）。 -->
-      <p id="comingSoon">App 即将上线，敬请期待</p>
+      <p id="comingSoon">Coming soon.<span class="zh" lang="zh">即将上线。</span></p>
       <div class="stores" id="stores" hidden>
-        <a class="store-link" id="iosLink" hidden>在 App Store 下载</a>
-        <a class="store-link" id="androidLink" hidden>在 Google Play 下载</a>
+        <a class="store-link" id="iosLink" hidden>Download on the App Store<span class="zh" lang="zh">在 App Store 下载</span></a>
+        <a class="store-link" id="androidLink" hidden>Get it on Google Play<span class="zh" lang="zh">在 Google Play 下载</span></a>
       </div>
     </div>
   </div>
@@ -116,20 +123,31 @@
     // （那是App装好之后，用户自己手动填邀请码栏完成的）。
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code') || '';
-    document.getElementById('codeText').textContent = code || '（邀请码缺失）';
-    // 个人邀请码（SFK- 加 6 位）才显示好友奖励文案；SFKB-／SFKP-／不带码保持中性版
+    // 英文在上、中文在下；一律 textContent，⛔ innerHTML（code 来自网址）
+    function bilingual(id, en, zh) {
+      const el = document.getElementById(id);
+      el.textContent = en;
+      const z = document.createElement('span');
+      z.className = 'zh'; z.lang = 'zh'; z.textContent = zh;
+      el.appendChild(z);
+    }
+    if (code) document.getElementById('codeText').textContent = code;
+    else bilingual('codeText', 'Invite code missing', '邀请码缺失');
+    // 个人邀请码（SFK- 加 6 位）才显示好友句；SFKB-／SFKP-／不带码保持中性版
     if (/^SFK-[A-Z0-9]{6}$/i.test(code)) {
-      document.getElementById('subtitle').textContent = '好友邀请您注册，一起获得 Token 奖励';
-      document.getElementById('subtitleEn').hidden = true;
-      document.getElementById('step3').textContent = '完成注册，您和好友各自获得 Token 奖励';
+      document.getElementById('subtitleEn').textContent = 'A friend invited you to SFK Wellness. Sign up with this code. Any reward is as shown in the app.';
+      document.getElementById('subtitle').textContent = '好友邀请您注册 SFK Wellness，注册时填这个码。奖励以 App 内显示为准。';
+      document.getElementById('step3En').textContent = 'Finish signing up, then open our email, tap the link, then tap "Claim reward". Can\'t find it? Check Junk or Spam.';
+      document.getElementById('step3').textContent = '完成注册，打开我们的邮件，点链接，再点「领取奖励」。找不到就看垃圾邮件。';
     }
 
     // ── 商店开关（TD-168）：只有在对应商店【已可下载】时才改为 true，并在执行单那一步里推送 ──
     // iOS：appId 取 App Store Connect →「App 信息」→ Apple ID（纯数字）；为空 ⇒ ⛔ 显示 iOS 链接。
-    const STORES = {
-      ios: { live: true, appId: '6791440396' },
-      android: { live: true, packageId: 'net.sfkey.health' },
-    };
+    // 商店地址的唯一来源是 config/store_links.json（冻结项 F35），下面的块由 tool/store_links_sync.py 生成，⛔ 手改。
+    // <<<STORE_LINKS_GENERATED — 由 tool/store_links_sync.py 生成，⛔ 不要手改；真源 config/store_links.json（冻结项 F35）>>>
+const STORE_LINKS = {"ios":{"live":true,"appId":"6791440396"},"android":{"live":true,"packageId":"net.sfkey.health"}};
+// <<<END_STORE_LINKS_GENERATED>>>
+    const STORES = STORE_LINKS;
     // 安卓链接预留 referrer 参数位（供 TD-166 的 Google Play Install Referrer 读取）；
     // 取值格式为终端暂定 `sfk_code=<邀请码>`，TD-166 实现读取时以其为准再对齐。
     function playUrl() {
@@ -155,11 +173,10 @@
 
     function copyCode() {
       if (!code) return;
-      navigator.clipboard.writeText(code).then(function () {
-        document.getElementById('copyHint').textContent = '已复制到剪贴板';
-      }).catch(function () {
-        document.getElementById('copyHint').textContent = '复制失败，请手动选中邀请码';
-      });
+      const fail = function () { bilingual('copyHint', "Couldn't copy. Please select the code and copy it by hand.", '复制失败，请手动选中邀请码'); };
+      // 有的应用内置浏览器没有 navigator.clipboard ⇒ 同样给「复制失败」，⛔ 点了没反应
+      if (!navigator.clipboard) return fail();
+      navigator.clipboard.writeText(code).then(function () { bilingual('copyHint', 'Copied', '已复制'); }).catch(fail);
     }
   </script>
 </body>
