@@ -178,6 +178,23 @@ const STORE_LINKS = {"ios":{"live":true,"appId":"6791440396"},"android":{"live":
       if (!navigator.clipboard) return fail();
       navigator.clipboard.writeText(code).then(function () { bilingual('copyHint', 'Copied', '已复制'); }).catch(fail);
     }
+
+    // TD-1887：微信内置浏览器打不开苹果商店 ⇒ 提示用浏览器打开。只在 UA 含 MicroMessenger 时往页面里加这一块，别处画面与请求零差。
+    // 放在最后且整段包住：这里出任何错⛔ 影响上面已经画好的码与商店按钮。
+    try {
+      if (/MicroMessenger/i.test(navigator.userAgent)) {
+        const tip = document.createElement('div');
+        tip.id = 'wechatTip';
+        tip.setAttribute('role', 'note');
+        tip.style.cssText = 'background:#FFF4D6;border:2px solid #C9A84C;border-radius:12px;padding:12px;margin-top:12px;color:#1A3D2B;font-size:15px;font-weight:700;line-height:1.5;text-align:left';
+        tip.textContent = 'Tap "…" at top right, open in browser, then download.';
+        const zh = document.createElement('span');
+        zh.className = 'zh'; zh.lang = 'zh'; zh.textContent = '请您点右上角「…」，选「在浏览器打开」，再点下载。';
+        tip.appendChild(zh);
+        const stores = document.getElementById('stores');
+        stores.parentNode.insertBefore(tip, stores);
+      }
+    } catch (e) { /* 提示加不上就不加 */ }
   </script>
 </body>
 </html>
