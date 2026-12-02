@@ -75,6 +75,10 @@
     font-weight: 600;
     font-size: 14px;
   }
+  /* TD-1884 乙：认出手机系统 ⇒ 对应那家放大，另一家一行小字 */
+  .store-main { background: #1A3D2B; color: #FFFFFF; font-size: 17px; padding: 15px 12px; }
+  .store-other { display: block; color: #555; font-size: 13px; text-decoration: underline; padding: 8px 0 4px; }
+  .store-other .zh { font-size: 12px; font-weight: 400; }
   .copy-btn {
     display: inline-block;
     background: #C9A84C;
@@ -170,6 +174,24 @@ const STORE_LINKS = {"ios":{"live":true,"appId":"6791440396"},"android":{"live":
       document.getElementById('stores').hidden = false;
       document.getElementById('comingSoon').hidden = true;
     }
+
+    // TD-1884 乙（设计窗口 2026-12-01）：按手机系统突出对应的商店，另一家改成小字、仍看得见可点。
+    // 认不出系统（含电脑）或只上架一家 ⇒ 照旧。整段包住：出错⛔ 影响码与商店链接。
+    try {
+      const ua = navigator.userAgent || '';
+      const phone = /Android/i.test(ua) ? 'android' : (/iPhone|iPad|iPod/i.test(ua) ? 'ios' : '');
+      const a = document.getElementById('iosLink');
+      const g = document.getElementById('androidLink');
+      if (phone && !a.hidden && !g.hidden) {
+        const main = phone === 'ios' ? a : g;
+        const other = phone === 'ios' ? g : a;
+        if (phone === 'ios') bilingual('androidLink', 'On Android? Google Play', '安卓手机？Google Play');
+        else bilingual('iosLink', 'On iPhone? App Store', '苹果手机？App Store');
+        other.className = 'store-other';
+        main.className = 'store-link store-main';
+        document.getElementById('stores').appendChild(other);
+      }
+    } catch (e) { /* 认不出就两个照旧 */ }
 
     function copyCode() {
       if (!code) return;
